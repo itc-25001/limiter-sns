@@ -1,0 +1,204 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import Sidebar, { type Limit } from "../Sidebar";
+import styles from "./index.module.css";
+import LikeButton from "../LikeButton";
+
+type Post = {
+  id: number;
+  name: string;
+  text: string;
+  imageUrl: string | null;
+  replies: number;
+  likes: number;
+};
+
+const randInt = (min: number, max: number) =>
+  Math.floor(Math.random() * (max - min + 1)) + min;
+
+// 画面を開く(更新する)たびに、適当な値を作る
+function createLimit(): Limit {
+  const postMax = randInt(1, 10);
+  return {
+    postMax,
+    postRemaining: postMax,
+    charMax: randInt(1, 10) * 10,
+    postStamps: randInt(0, 4),
+    charStamps: randInt(0, 4),
+  };
+}
+
+export default function Home() {
+  const [limit, setLimit] = useState<Limit | null>(null);
+  const [text, setText] = useState("");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [posts, setPosts] = useState<Post[]>([
+    {
+      id: 0,
+      name: "azuma",
+      text: "今日、花火見た",
+      imageUrl: null,
+      replies: 0,
+      likes: 3,
+    },
+  ]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const nextId = useRef(1);
+
+  // サーバー側とブラウザ側で値がずれないよう、表示後に乱数を作る
+  useEffect(() => {
+    setLimit(createLimit());
+  }, []);
+
+  const charMax = limit?.charMax ?? 0;
+  const canPost = limit !== null && limit.postRemaining > 0;
+
+  const handleImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImageUrl(URL.createObjectURL(file));
+    e.target.value = "";
+  };
+
+  const handlePost = () => {
+    if (!limit || limit.postRemaining <= 0 || !text.trim()) return;
+
+    setPosts((prev) => [
+      {
+        id: nextId.current++,
+        name: "ゲスト",
+        text: text.trim(),
+        imageUrl,
+        replies: 0,
+        likes: 0,
+      },
+      ...prev,
+    ]);
+    setLimit({ ...limit, postRemaining: limit.postRemaining - 1 });
+    setText("");
+    setImageUrl(null);
+  };
+
+  return (
+    <div className={styles.layout}>
+      <Sidebar limit={limit} />
+
+      <main className={styles.main}>
+        <h2 className={styles.heading}>新規投稿</h2>
+
+        <section className={styles.composer}>
+          <textarea
+            className={styles.textarea}
+            value={text}
+            maxLength={charMax}
+            disabled={!canPost}
+            onChange={(e) => setText(e.target.value)}
+          />
+
+          {imageUrl && (
+            <div className={styles.preview}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt="添付画像"
+                className={styles.previewImg}
+              />
+              <button
+                type="button"
+                className={styles.removeImage}
+                onClick={() => setImageUrl(null)}
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          <div className={styles.composerFooter}>
+            <button
+              type="button"
+              className={styles.imageButton}
+              disabled={!canPost}
+              onClick={() => fileRef.current?.click()}
+            >
+              <svg
+                width="36"
+                height="36"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="9" cy="10" r="1.5" />
+                <path d="m21 16-5-5-9 9" />
+              </svg>
+              画像追加
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={handleImage}
+            />
+
+            <span className={styles.counter}>
+              {text.length}/{charMax}文字
+            </span>
+
+            <button
+              type="button"
+              className={styles.postButton}
+              disabled={!canPost || !text.trim()}
+              onClick={handlePost}
+            >
+              投稿する
+            </button>
+          </div>
+        </section>
+
+        {limit && limit.postRemaining === 0 && (
+          <p className={styles.notice}>
+            本日の投稿回数を使い切りました。閲覧のみ可能です。
+          </p>
+        )}
+
+        <div className={styles.timelineHeader}>
+          <h2 className={styles.timelineTitle}>タイムライン</h2>
+          <span className={styles.sort}>直近48時間・いいね順</span>
+        </div>
+
+        <ul className={styles.timeline}>
+          {posts.map((post) => (
+            <li key={post.id} className={styles.post}>
+              <div className={styles.avatar} />
+              <div className={styles.postBody}>
+                <p className={styles.name}>{post.name}</p>
+                <p className={styles.postText}>{post.text}</p>
+                {post.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={post.imageUrl}
+                    alt="投稿画像"
+                    className={styles.postImage}
+                  />
+                )}
+                <div className={styles.actions}>
+                  <Link href="/reply" className={styles.replyLink}>
+                    💬 {post.replies}
+                  </Link>
+                  <LikeButton count={post.likes} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </main>
+    </div>
+  );
+}

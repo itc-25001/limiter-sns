@@ -1,0 +1,12 @@
+.button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.liked {
+  color: #e82020;
+}
