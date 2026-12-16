@@ -9,6 +9,7 @@ import styles from "./index.module.css";
 type Post = {
   id: number;
   name: string;
+  isMine: boolean;
   text: string;
   imageUrl: string | null;
   replies: number;
@@ -39,12 +40,14 @@ export default function Home() {
     {
       id: 0,
       name: "azuma",
+      isMine: false,
       text: "今日、花火見た",
       imageUrl: null,
       replies: 0,
       likes: 3,
     },
   ]);
+  const [deleteTarget, setDeleteTarget] = useState<Post | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
 
@@ -70,6 +73,7 @@ export default function Home() {
       {
         id: nextId.current++,
         name: "ゲスト",
+        isMine: true,
         text: text.trim(),
         imageUrl,
         replies: 0,
@@ -100,7 +104,35 @@ export default function Home() {
               <li key={post.id} className={styles.post}>
                 <div className={styles.avatar} />
                 <div className={styles.postBody}>
-                  <p className={styles.name}>{post.name}</p>
+                  <div className={styles.postHeader}>
+                    <p className={styles.name}>{post.name}</p>
+                    {post.isMine && (
+                      <button
+                        type="button"
+                        className={styles.deleteButton}
+                        aria-label="自分の投稿を削除"
+                        title="投稿を削除"
+                        onClick={() => setDeleteTarget(post)}
+                      >
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M3 6h18" />
+                          <path d="M8 6V4h8v2" />
+                          <path d="m19 6-1 14H6L5 6" />
+                          <path d="M10 11v5M14 11v5" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                   <p className={styles.postText}>{post.text}</p>
                   {post.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -121,6 +153,47 @@ export default function Home() {
             ))}
           </ul>
         </div>
+
+        {deleteTarget && (
+          <div
+            className={styles.deleteOverlay}
+            onClick={() => setDeleteTarget(null)}
+          >
+            <section
+              className={styles.deleteDialog}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <h2 id="delete-title" className={styles.deleteTitle}>
+                投稿を削除しますか？
+              </h2>
+              <p className={styles.deleteText}>削除した投稿は元に戻せません。</p>
+              <div className={styles.deleteActions}>
+                <button
+                  type="button"
+                  className={styles.deleteCancel}
+                  onClick={() => setDeleteTarget(null)}
+                >
+                  キャンセル
+                </button>
+                <button
+                  type="button"
+                  className={styles.deleteConfirm}
+                  onClick={() => {
+                    setPosts((current) =>
+                      current.filter((post) => post.id !== deleteTarget.id),
+                    );
+                    setDeleteTarget(null);
+                  }}
+                >
+                  削除する
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
 
         {isOpen ? (
           /* 投稿枠(開いているとき) */

@@ -15,6 +15,25 @@
   padding: 32px 32px 24px;
 }
 
+.headerOther {
+  padding-top: 56px;
+}
+
+.back {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  color: inherit;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.back:hover {
+  opacity: 0.7;
+}
+
 .editButton {
   position: absolute;
   top: 16px;
@@ -123,6 +142,16 @@
   flex-shrink: 0;
   border-radius: 50%;
   background: #d9d9d9;
+}
+
+.postAvatarLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.postAvatarLink:hover {
+  opacity: 0.75;
 }
 
 .postBody {

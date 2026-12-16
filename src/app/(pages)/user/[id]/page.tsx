@@ -7,6 +7,14 @@ const JIRO = {
   followers: 240,
 };
 
-export default function UserPage() {
-  return <Profile user={JIRO} isMe={false} />;
+export default async function UserPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string }>;
+}) {
+  const { returnTo } = await searchParams;
+  const backHref =
+    returnTo === "likes" ? "/profile?tab=likes" : "/search";
+
+  return <Profile user={JIRO} isMe={false} backHref={backHref} />;
 }

@@ -162,12 +162,97 @@
 
 .postBody {
   min-width: 0;
+  flex: 1;
+}
+
+.postHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .name {
   margin: 0;
   font-size: 1.3rem;
   font-weight: 500;
+}
+
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #777777;
+  cursor: pointer;
+}
+
+.deleteButton:hover {
+  background: #fff0f0;
+  color: #d10000;
+}
+
+.deleteOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.deleteDialog {
+  width: min(360px, calc(100% - 32px));
+  padding: 24px;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.deleteTitle {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.deleteText {
+  margin: 12px 0 0;
+  color: #555555;
+  font-size: 0.9rem;
+}
+
+.deleteActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.deleteCancel,
+.deleteConfirm {
+  flex: 1;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deleteCancel {
+  background: #e4e4e4;
+  color: #000000;
+}
+
+.deleteConfirm {
+  background: #ff5050;
+  color: #ffffff;
 }
 
 .postText {

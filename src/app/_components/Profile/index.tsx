@@ -66,6 +66,7 @@ const REPLIES = [
 const LIKED_POSTS = [
   {
     id: 0,
+    userId: 3,
     name: "佐藤隆",
     text: "サスペンスものの映画を見てきた",
     time: "3時間前",
@@ -75,6 +76,7 @@ const LIKED_POSTS = [
   },
   {
     id: 1,
+    userId: 2,
     name: "山田三朗",
     text: "曇り",
     time: "2日前",
@@ -102,6 +104,7 @@ type PostItemProps = {
   replies: number;
   likes: number;
   liked?: boolean;
+  avatarHref?: string;
 };
 
 function PostItem({
@@ -113,10 +116,21 @@ function PostItem({
   replies,
   likes,
   liked,
+  avatarHref,
 }: PostItemProps) {
   return (
     <li className={styles.post}>
-      <div className={styles.postAvatar} />
+      {avatarHref ? (
+        <Link
+          href={avatarHref}
+          className={styles.postAvatarLink}
+          aria-label={`${name}のプロフィールを表示`}
+        >
+          <div className={styles.postAvatar} />
+        </Link>
+      ) : (
+        <div className={styles.postAvatar} />
+      )}
       <div className={styles.postBody}>
         <p className={styles.postHeader}>
           <span className={styles.postName}>{name}</span>
@@ -143,10 +157,17 @@ function PostItem({
 type Props = {
   user?: ProfileUser; // 表示するユーザー(省略すると自分)
   isMe?: boolean; // 自分のプロフィールか(false なら編集ボタンを出さない)
+  initialTab?: Tab;
+  backHref?: string;
 };
 
-export default function Profile({ user = ME, isMe = true }: Props) {
-  const [tab, setTab] = useState<Tab>("posts");
+export default function Profile({
+  user = ME,
+  isMe = true,
+  initialTab = "posts",
+  backHref = "/search",
+}: Props) {
+  const [tab, setTab] = useState<Tab>(initialTab);
 
   const { id } = useParams<{ id?: string }>();
   // 相手のプロフィール(/user/番号)なら、一覧もその人のURLにする
@@ -160,7 +181,18 @@ export default function Profile({ user = ME, isMe = true }: Props) {
       <Sidebar limit={SAMPLE_LIMIT} />
 
       <main className={styles.main}>
-        <section className={styles.header}>
+        <section
+          className={`${styles.header} ${!isMe ? styles.headerOther : ""}`}
+        >
+          {!isMe && (
+            <Link
+              href={backHref}
+              className={styles.back}
+              aria-label="前の画面に戻る"
+            >
+              &lt;
+            </Link>
+          )}
           {isMe && (
             <Link href="/profile/edit" className={styles.editButton}>
               プロフィールを編集
@@ -249,6 +281,7 @@ export default function Profile({ user = ME, isMe = true }: Props) {
               replies={post.replies}
               likes={post.likes}
               liked
+              avatarHref={`/user/${post.userId}?returnTo=likes`}
             />
           ))}
         </ul>
