@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import Sidebar from "../Sidebar";
 import { SAMPLE_LIMIT } from "../Sidebar/sampleLimit";
 import styles from "./index.module.css";
@@ -56,6 +57,10 @@ function Row({ account }: { account: Account }) {
 }
 
 export default function FollowList({ type }: Props) {
+  // /user/(番号)/follow のときだけ番号が入る。自分の一覧(/profile/follow)では undefined
+  const { id } = useParams<{ id?: string }>();
+  const backHref = id ? `/user/${id}` : "/profile";
+
   const isFollowing = type === "following";
   const accounts = isFollowing ? FOLLOWING : FOLLOWERS;
   const title = isFollowing ? "フォロー 一覧" : "フォロワー 一覧";
@@ -67,7 +72,7 @@ export default function FollowList({ type }: Props) {
       <main className={styles.main}>
         <header className={styles.header}>
           <Link
-            href="/profile"
+            href={backHref}
             className={styles.back}
             aria-label="プロフィールに戻る"
           >

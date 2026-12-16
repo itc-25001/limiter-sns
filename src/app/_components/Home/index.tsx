@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Sidebar, { type Limit } from "../Sidebar";
-import styles from "./index.module.css";
 import LikeButton from "../LikeButton";
+import styles from "./index.module.css";
 
 type Post = {
   id: number;
@@ -32,6 +32,7 @@ function createLimit(): Limit {
 
 export default function Home() {
   const [limit, setLimit] = useState<Limit | null>(null);
+  const [isOpen, setIsOpen] = useState(false); // 投稿枠を開いているか
   const [text, setText] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [posts, setPosts] = useState<Post[]>([
@@ -79,6 +80,7 @@ export default function Home() {
     setLimit({ ...limit, postRemaining: limit.postRemaining - 1 });
     setText("");
     setImageUrl(null);
+    setIsOpen(false); // 投稿したら枠を閉じる
   };
 
   return (
@@ -86,118 +88,145 @@ export default function Home() {
       <Sidebar limit={limit} />
 
       <main className={styles.main}>
-        <h2 className={styles.heading}>新規投稿</h2>
-
-        <section className={styles.composer}>
-          <textarea
-            className={styles.textarea}
-            value={text}
-            maxLength={charMax}
-            disabled={!canPost}
-            onChange={(e) => setText(e.target.value)}
-          />
-
-          {imageUrl && (
-            <div className={styles.preview}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={imageUrl}
-                alt="添付画像"
-                className={styles.previewImg}
-              />
-              <button
-                type="button"
-                className={styles.removeImage}
-                onClick={() => setImageUrl(null)}
-              >
-                ×
-              </button>
-            </div>
-          )}
-
-          <div className={styles.composerFooter}>
-            <button
-              type="button"
-              className={styles.imageButton}
-              disabled={!canPost}
-              onClick={() => fileRef.current?.click()}
-            >
-              <svg
-                width="36"
-                height="36"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <circle cx="9" cy="10" r="1.5" />
-                <path d="m21 16-5-5-9 9" />
-              </svg>
-              画像追加
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={handleImage}
-            />
-
-            <span className={styles.counter}>
-              {text.length}/{charMax}文字
-            </span>
-
-            <button
-              type="button"
-              className={styles.postButton}
-              disabled={!canPost || !text.trim()}
-              onClick={handlePost}
-            >
-              投稿する
-            </button>
+        {/* タイムライン(ここだけスクロールする) */}
+        <div className={styles.timelineArea}>
+          <div className={styles.timelineHeader}>
+            <h2 className={styles.timelineTitle}>タイムライン</h2>
+            <span className={styles.sort}>直近48時間・いいね順</span>
           </div>
-        </section>
 
-        {limit && limit.postRemaining === 0 && (
-          <p className={styles.notice}>
-            本日の投稿回数を使い切りました。閲覧のみ可能です。
-          </p>
-        )}
-
-        <div className={styles.timelineHeader}>
-          <h2 className={styles.timelineTitle}>タイムライン</h2>
-          <span className={styles.sort}>直近48時間・いいね順</span>
+          <ul className={styles.timeline}>
+            {posts.map((post) => (
+              <li key={post.id} className={styles.post}>
+                <div className={styles.avatar} />
+                <div className={styles.postBody}>
+                  <p className={styles.name}>{post.name}</p>
+                  <p className={styles.postText}>{post.text}</p>
+                  {post.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={post.imageUrl}
+                      alt="投稿画像"
+                      className={styles.postImage}
+                    />
+                  )}
+                  <div className={styles.actions}>
+                    <Link href="/reply" className={styles.replyLink}>
+                      💬 {post.replies}
+                    </Link>
+                    <LikeButton count={post.likes} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <ul className={styles.timeline}>
-          {posts.map((post) => (
-            <li key={post.id} className={styles.post}>
-              <div className={styles.avatar} />
-              <div className={styles.postBody}>
-                <p className={styles.name}>{post.name}</p>
-                <p className={styles.postText}>{post.text}</p>
-                {post.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
+        {isOpen ? (
+          /* 投稿枠(開いているとき) */
+          <div className={styles.composerArea}>
+            <div className={styles.closeRow}>
+              <button
+                type="button"
+                className={styles.closeButton}
+                onClick={() => setIsOpen(false)}
+              >
+                閉じる ×
+              </button>
+            </div>
+
+            <section className={styles.composer}>
+              <textarea
+                className={styles.textarea}
+                value={text}
+                maxLength={charMax}
+                disabled={!canPost}
+                autoFocus
+                onChange={(e) => setText(e.target.value)}
+              />
+
+              {imageUrl && (
+                <div className={styles.preview}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={post.imageUrl}
-                    alt="投稿画像"
-                    className={styles.postImage}
+                    src={imageUrl}
+                    alt="添付画像"
+                    className={styles.previewImg}
                   />
-                )}
-                <div className={styles.actions}>
-                  <Link href="/reply" className={styles.replyLink}>
-                    💬 {post.replies}
-                  </Link>
-                  <LikeButton count={post.likes} />
+                  <button
+                    type="button"
+                    className={styles.removeImage}
+                    onClick={() => setImageUrl(null)}
+                  >
+                    ×
+                  </button>
                 </div>
+              )}
+
+              <div className={styles.composerFooter}>
+                <button
+                  type="button"
+                  className={styles.imageButton}
+                  disabled={!canPost}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <svg
+                    width="36"
+                    height="36"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <circle cx="9" cy="10" r="1.5" />
+                    <path d="m21 16-5-5-9 9" />
+                  </svg>
+                  画像追加
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={handleImage}
+                />
+
+                <span className={styles.counter}>
+                  {text.length}/{charMax}文字
+                </span>
+
+                <button
+                  type="button"
+                  className={styles.postButton}
+                  disabled={!canPost || !text.trim()}
+                  onClick={handlePost}
+                >
+                  投稿する
+                </button>
               </div>
-            </li>
-          ))}
-        </ul>
+            </section>
+          </div>
+        ) : canPost ? (
+          /* 閉じているとき: 右下のボタン */
+          <button
+            type="button"
+            className={styles.fab}
+            onClick={() => setIsOpen(true)}
+          >
+            ＋ 新規投稿
+          </button>
+        ) : (
+          /* 投稿回数を使い切ったとき */
+          limit && (
+            <p className={`${styles.notice} ${styles.noticeBar}`}>
+              本日の投稿回数を使い切りました。閲覧のみ可能です。
+            </p>
+          )
+        )}
       </main>
     </div>
   );

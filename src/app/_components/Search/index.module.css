@@ -104,3 +104,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+.card {
+  /* 既存の指定はそのまま */
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:hover {
+  background: #f7f7f7;
+}

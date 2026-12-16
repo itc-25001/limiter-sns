@@ -1,5 +1,6 @@
 .sidebar {
   position: sticky;
+  z-index: 10;
   top: 0;
   width: 240px;
   height: 100vh;
@@ -89,4 +90,87 @@
 
 .dotOn {
   background: #e82020;
+}
+
+.avatarLink {
+  display: inline-block;
+  margin: 0 0 12px 12px;
+  border-radius: 50%;
+}
+
+.avatar {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #d9d9d9;
+}
+
+.avatarLink:hover .avatar {
+  opacity: 0.8;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.dialog {
+  width: min(360px, calc(100vw - 32px));
+  padding: 24px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #000000;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.dialogTitle {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.dialogText {
+  margin: 12px 0 0;
+  color: #555555;
+  font-size: 0.9rem;
+}
+
+.dialogButtons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.dialogCancel,
+.dialogOk {
+  flex: 1;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialogCancel {
+  background: #e4e4e4;
+  color: #000000;
+}
+
+.dialogOk {
+  background: #ff5050;
+  color: #ffffff;
+}
+
+.dialogCancel:hover,
+.dialogOk:hover {
+  opacity: 0.85;
 }

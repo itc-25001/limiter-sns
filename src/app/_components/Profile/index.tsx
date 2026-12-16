@@ -1,23 +1,28 @@
 "use client";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import Sidebar from "../Sidebar";
-import { SAMPLE_LIMIT } from "../Sidebar/sampleLimit";
+import { useState } from "react";
+import Link from "next/link";
+import Sidebar, { type Limit } from "../Sidebar";
 import LikeButton from "../LikeButton";
 import styles from "./index.module.css";
-import Link from "next/link";
+import { useParams } from "next/navigation";
 
 type Tab = "posts" | "replies" | "likes";
 
-// 画面上のユーザー・投稿はすべてサンプル
-const USER = {
+export type ProfileUser = {
+  name: string;
+  follow: number;
+  followers: number;
+};
+
+// 自分のプロフィール(サンプル)
+const ME: ProfileUser = {
   name: "山田太朗",
-  handle: "taro_yamada",
   follow: 117,
   followers: 193,
 };
 
+// 画面上の投稿はすべてサンプル
 const POSTS = [
   { id: 0, text: "今日焼肉食べた", time: "2時間", replies: 0, likes: 7 },
   {
@@ -33,7 +38,7 @@ const POSTS = [
 const REPLIES = [
   {
     id: 0,
-    replyTo: "takashi_sato",
+    replyTo: "佐藤隆",
     text: "すごい",
     time: "2時間",
     replies: 0,
@@ -41,7 +46,7 @@ const REPLIES = [
   },
   {
     id: 1,
-    replyTo: "takashi_sato",
+    replyTo: "佐藤隆",
     text: "また行こう",
     time: "20時間",
     replies: 1,
@@ -49,7 +54,7 @@ const REPLIES = [
   },
   {
     id: 2,
-    replyTo: "akira_yosida",
+    replyTo: "吉田明",
     text: "へ〜",
     time: "2日",
     replies: 0,
@@ -79,6 +84,15 @@ const LIKED_POSTS = [
   },
 ];
 
+// 発言制限・スタンプ表示用のサンプル値
+const SAMPLE_LIMIT: Limit = {
+  postMax: 5,
+  postRemaining: 3,
+  charMax: 30,
+  postStamps: 1,
+  charStamps: 2,
+};
+
 type PostItemProps = {
   name: string;
   meta: string;
@@ -88,7 +102,6 @@ type PostItemProps = {
   replies: number;
   likes: number;
   liked?: boolean;
-  replyHref?: string;
 };
 
 function PostItem({
@@ -100,7 +113,6 @@ function PostItem({
   replies,
   likes,
   liked,
-  replyHref = "/reply",
 }: PostItemProps) {
   return (
     <li className={styles.post}>
@@ -112,13 +124,13 @@ function PostItem({
         </p>
         {replyTo && (
           <p className={styles.replyTo}>
-            返信先: <span className={styles.replyTarget}>@{replyTo}</span>
+            返信先: <span className={styles.replyTarget}>{replyTo}</span>
           </p>
         )}
         <p className={styles.postText}>{text}</p>
         {hasImage && <div className={styles.postImage} />}
         <div className={styles.actions}>
-          <Link href={replyHref} className={styles.replyLink}>
+          <Link href="/reply" className={styles.replyLink}>
             💬 {replies}
           </Link>
           <LikeButton count={likes} initialLiked={liked} />
@@ -128,16 +140,17 @@ function PostItem({
   );
 }
 
-function ProfileContent() {
-  const searchParams = useSearchParams();
-  const tabParam = searchParams.get("tab");
-  const tab: Tab =
-    tabParam === "replies" || tabParam === "likes" ? tabParam : "posts";
+type Props = {
+  user?: ProfileUser; // 表示するユーザー(省略すると自分)
+  isMe?: boolean; // 自分のプロフィールか(false なら編集ボタンを出さない)
+};
 
-  const handleTabChange = (nextTab: Tab) => {
-    const url = nextTab === "posts" ? "/profile" : `/profile?tab=${nextTab}`;
-    window.history.replaceState(null, "", url);
-  };
+export default function Profile({ user = ME, isMe = true }: Props) {
+  const [tab, setTab] = useState<Tab>("posts");
+
+  const { id } = useParams<{ id?: string }>();
+  // 相手のプロフィール(/user/番号)なら、一覧もその人のURLにする
+  const basePath = !isMe && id ? `/user/${id}` : "/profile";
 
   const tabClass = (name: Tab) =>
     `${styles.tab} ${tab === name ? styles.tabActive : ""}`;
@@ -148,22 +161,24 @@ function ProfileContent() {
 
       <main className={styles.main}>
         <section className={styles.header}>
-          <Link href="/profile/edit" className={styles.editButton}>
-            プロフィールを編集
-          </Link>
+          {isMe && (
+            <Link href="/profile/edit" className={styles.editButton}>
+              プロフィールを編集
+            </Link>
+          )}
 
           <div className={styles.profileRow}>
             <div className={styles.avatar} />
             <div className={styles.profileInfo}>
-              <h1 className={styles.userName}>{USER.name}</h1>
+              <h1 className={styles.userName}>{user.name}</h1>
               <div className={styles.stats}>
-                <Link href="/profile/follow" className={styles.stat}>
+                <Link href={`${basePath}/follow`} className={styles.stat}>
                   <span className={styles.statLabel}>フォロー</span>
-                  <span className={styles.statValue}>{USER.follow}</span>
+                  <span className={styles.statValue}>{user.follow}</span>
                 </Link>
-                <Link href="/profile/followers" className={styles.stat}>
+                <Link href={`${basePath}/followers`} className={styles.stat}>
                   <span className={styles.statLabel}>フォロワー</span>
-                  <span className={styles.statValue}>{USER.followers}</span>
+                  <span className={styles.statValue}>{user.followers}</span>
                 </Link>
               </div>
             </div>
@@ -174,14 +189,14 @@ function ProfileContent() {
           <button
             type="button"
             className={tabClass("posts")}
-            onClick={() => handleTabChange("posts")}
+            onClick={() => setTab("posts")}
           >
             投稿
           </button>
           <button
             type="button"
             className={tabClass("replies")}
-            onClick={() => handleTabChange("replies")}
+            onClick={() => setTab("replies")}
           >
             返信
           </button>
@@ -189,7 +204,7 @@ function ProfileContent() {
             type="button"
             className={tabClass("likes")}
             aria-label="いいね"
-            onClick={() => handleTabChange("likes")}
+            onClick={() => setTab("likes")}
           >
             ♡
           </button>
@@ -200,8 +215,8 @@ function ProfileContent() {
           {POSTS.map((post) => (
             <PostItem
               key={post.id}
-              name={USER.name}
-              meta={`@${USER.handle} ・ ${post.time}`}
+              name={user.name}
+              meta={post.time}
               text={post.text}
               replies={post.replies}
               likes={post.likes}
@@ -213,13 +228,12 @@ function ProfileContent() {
           {REPLIES.map((reply) => (
             <PostItem
               key={reply.id}
-              name={USER.name}
-              meta={`@${USER.handle} ・ ${reply.time}`}
+              name={user.name}
+              meta={reply.time}
               replyTo={reply.replyTo}
               text={reply.text}
               replies={reply.replies}
               likes={reply.likes}
-              replyHref="/reply?from=replies"
             />
           ))}
         </ul>
@@ -235,19 +249,10 @@ function ProfileContent() {
               replies={post.replies}
               likes={post.likes}
               liked
-              replyHref="/reply?from=likes"
             />
           ))}
         </ul>
       </main>
     </div>
-  );
-}
-
-export default function Profile() {
-  return (
-    <Suspense fallback={null}>
-      <ProfileContent />
-    </Suspense>
   );
 }

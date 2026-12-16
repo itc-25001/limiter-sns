@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import styles from "./index.module.css";
 
 export type Limit = {
@@ -52,9 +53,30 @@ function StampRow({ label, count }: { label: string; count: number }) {
 
 export default function Sidebar({ limit }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  // ダイアログを開いている間は、Escキーで閉じられるようにする
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setConfirmOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmOpen]);
 
   return (
     <aside className={styles.sidebar}>
+      {/* 自分のアイコン(押すとプロフィール画面へ) */}
+      <Link
+        href="/profile"
+        className={styles.avatarLink}
+        aria-label="プロフィールを表示"
+      >
+        <span className={styles.avatar} />
+      </Link>
+
       <nav className={styles.nav}>
         <Link
           href="/home"
@@ -70,7 +92,9 @@ export default function Sidebar({ limit }: Props) {
 
         <Link
           href="/profile"
-          className={`${styles.item} ${pathname === "/profile" ? styles.active : ""}`}
+          className={`${styles.item} ${
+            pathname === "/profile" ? styles.active : ""
+          }`}
         >
           <Icon>
             <circle cx="12" cy="8" r="4" />
@@ -81,7 +105,9 @@ export default function Sidebar({ limit }: Props) {
 
         <Link
           href="/search"
-          className={`${styles.item} ${pathname === "/search" ? styles.active : ""}`}
+          className={`${styles.item} ${
+            pathname === "/search" ? styles.active : ""
+          }`}
         >
           <Icon>
             <circle cx="11" cy="11" r="7" />
@@ -90,14 +116,19 @@ export default function Sidebar({ limit }: Props) {
           検索
         </Link>
 
-        <Link href="/login" className={styles.item}>
+        {/* 押すと確認ダイアログを開く */}
+        <button
+          type="button"
+          className={styles.item}
+          onClick={() => setConfirmOpen(true)}
+        >
           <Icon>
             <path d="M9 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h4" />
             <path d="m16 17 5-5-5-5" />
             <path d="M21 12H9" />
           </Icon>
           ログアウト
-        </Link>
+        </button>
       </nav>
 
       {limit && (
@@ -118,6 +149,43 @@ export default function Sidebar({ limit }: Props) {
             <StampRow label="文字数" count={limit.charStamps} />
           </section>
         </>
+      )}
+
+      {/* ログアウトの確認ダイアログ */}
+      {confirmOpen && (
+        <div className={styles.overlay} onClick={() => setConfirmOpen(false)}>
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p id="logout-title" className={styles.dialogTitle}>
+              ログアウトしますか?
+            </p>
+            <p className={styles.dialogText}>
+              ログアウトすると、ログイン画面に戻ります。
+            </p>
+            <div className={styles.dialogButtons}>
+              <button
+                type="button"
+                className={styles.dialogCancel}
+                autoFocus
+                onClick={() => setConfirmOpen(false)}
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                className={styles.dialogOk}
+                onClick={() => router.push("/login")}
+              >
+                ログアウト
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </aside>
   );

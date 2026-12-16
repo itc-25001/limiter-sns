@@ -1,14 +1,18 @@
 .layout {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background: #ffffff;
   color: #000000;
 }
 
 .main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
-  padding: 24px 32px;
+  min-height: 0;
 }
 
 .heading {
@@ -113,7 +117,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  margin-top: 16px;
+  margin-top: 0;
 }
 
 .timelineTitle {
@@ -128,9 +132,16 @@
   font-size: 0.85rem;
 }
 
+.timelineArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 32px 0;
+}
+
 .timeline {
   margin: 24px 0 0;
-  padding: 0;
+  padding: 0 0 88px;
   list-style: none;
 }
 
@@ -187,4 +198,60 @@
 
 .replyLink:hover {
   opacity: 0.6;
+}
+
+.composerArea {
+  flex-shrink: 0;
+  padding: 12px 32px 16px;
+  border-top: 1px solid #dddddd;
+  background: #ffffff;
+}
+
+.fab {
+  position: absolute;
+  right: 32px;
+  bottom: 24px;
+  z-index: 5;
+  height: 52px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 26px;
+  background: #6c63f5;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.fab:hover {
+  opacity: 0.85;
+}
+
+.closeRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.closeButton {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #666666;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  color: #000000;
+}
+
+.noticeBar {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 12px 32px;
+  border-top: 1px solid #dddddd;
 }
