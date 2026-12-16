@@ -1,5 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 
+type DailyLimit = {
+  limit_id: number;
+  user_id: string;
+  limit_date: string;
+  post_limit: number;
+  post_used: number;
+  max_chars_per_post: number;
+};
+
 export async function POST() {
   const supabase = await createClient();
 
@@ -19,7 +28,8 @@ export async function POST() {
 
   const { data: limit, error: limitError } = await supabase
     .rpc("refresh_daily_limits")
-    .single();
+    .single()
+    .overrideTypes<DailyLimit, { merge: false }>();
 
   if (limitError || !limit) {
     return Response.json(
