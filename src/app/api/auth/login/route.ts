@@ -35,6 +35,18 @@ export async function POST(request: Request) {
     );
   }
 
+  // 投稿制限の生成・更新
+  const { error: limitError } = await supabase.rpc("refresh_daily_limits");
+
+  if (limitError) {
+    return Response.json(
+      {
+        message: "認証に成功しましたが、投稿制限の更新に失敗しました",
+      },
+      { status: 500 },
+    );
+  }
+
   return Response.json(
     {
       message: "ログインに成功しました",
