@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getPostImages } from "@/lib/getPostImages";
 
 type ProfilePost = {
   post_id: number;
@@ -30,12 +31,10 @@ export async function GET(
     return Response.json({ message: "ログインしていません" }, { status: 401 });
   }
 
-  // ユーザーIDの取得
   const { userId } = await params;
 
   // UUIDの確認
-  const uuidRegex =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   if (!uuidRegex.test(userId)) {
     return Response.json(
@@ -48,7 +47,6 @@ export async function GET(
   const { searchParams } = new URL(request.url);
   const tab = searchParams.get("tab") ?? "posts";
 
-  // タブの確認
   if (!["posts", "replies", "likes"].includes(tab)) {
     return Response.json(
       { message: "タブの指定が正しくありません" },
@@ -73,50 +71,28 @@ export async function GET(
 
   const posts = (data ?? []) as ProfilePost[];
 
-  // アイコンのパスを重複なしで取得
-  const iconPaths = [
-    ...new Set(
-      posts
-        .map((post) => post.icon_path)
-        .filter((path): path is string => Boolean(path)),
-    ),
-  ];
+  try {
+    // 投稿画像・アイコンURLを追加
+    const result = await getPostImages(posts);
 
-  const iconUrls = new Map<string, string>();
-
-  // 署名付きURLをまとめて生成
-  if (iconPaths.length > 0) {
-    const { data: signedUrls, error: urlError } = await supabase.storage
-      .from("avatars")
-      .createSignedUrls(iconPaths, 3600);
-
-    if (urlError) {
-      console.error(urlError);
-    }
-
-    for (const item of signedUrls ?? []) {
-      if (item.path && item.signedUrl) {
-        iconUrls.set(item.path, item.signedUrl);
-      }
-    }
-  }
-
-  // 各投稿にアイコンURLを追加
-  const result = posts.map((post) => ({
-    ...post,
-    icon_url: post.icon_path ? (iconUrls.get(post.icon_path) ?? null) : null,
-  }));
-
-  return Response.json(
-    {
-      tab,
-      posts: result,
-    },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "private, no-store",
+    return Response.json(
+      {
+        tab,
+        posts: result,
       },
-    },
-  );
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "private, no-store",
+        },
+      },
+    );
+  } catch (error) {
+    console.error(error);
+
+    return Response.json(
+      { message: "投稿画像の取得に失敗しました" },
+      { status: 500 },
+    );
+  }
 }
