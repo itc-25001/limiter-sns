@@ -129,7 +129,14 @@
 }
 
 .sort {
+  padding: 4px 24px 4px 8px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font-family: inherit;
   font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .timelineArea {

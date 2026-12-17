@@ -16,6 +16,8 @@ type Post = {
   likes: number;
 };
 
+type SortOrder = "likes" | "newest";
+
 const randInt = (min: number, max: number) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
 
@@ -48,6 +50,7 @@ export default function Home() {
     },
   ]);
   const [deleteTarget, setDeleteTarget] = useState<Post | null>(null);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("likes");
   const fileRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
 
@@ -58,6 +61,9 @@ export default function Home() {
 
   const charMax = limit?.charMax ?? 0;
   const canPost = limit !== null && limit.postRemaining > 0;
+  const sortedPosts = [...posts].sort((a, b) =>
+    sortOrder === "likes" ? b.likes - a.likes : b.id - a.id,
+  );
 
   const handleImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -96,11 +102,21 @@ export default function Home() {
         <div className={styles.timelineArea}>
           <div className={styles.timelineHeader}>
             <h2 className={styles.timelineTitle}>タイムライン</h2>
-            <span className={styles.sort}>直近48時間・いいね順</span>
+            <select
+              className={styles.sort}
+              aria-label="タイムラインの並び順"
+              value={sortOrder}
+              onChange={(event) =>
+                setSortOrder(event.target.value as SortOrder)
+              }
+            >
+              <option value="likes">直近48時間・いいね順</option>
+              <option value="newest">直近48時間・新着順</option>
+            </select>
           </div>
 
           <ul className={styles.timeline}>
-            {posts.map((post) => (
+            {sortedPosts.map((post) => (
               <li key={post.id} className={styles.post}>
                 <div className={styles.avatar} />
                 <div className={styles.postBody}>

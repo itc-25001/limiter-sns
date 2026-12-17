@@ -105,6 +105,7 @@ type PostItemProps = {
   likes: number;
   liked?: boolean;
   avatarHref?: string;
+  replyHref?: string;
 };
 
 function PostItem({
@@ -117,6 +118,7 @@ function PostItem({
   likes,
   liked,
   avatarHref,
+  replyHref = "/reply",
 }: PostItemProps) {
   return (
     <li className={styles.post}>
@@ -144,7 +146,7 @@ function PostItem({
         <p className={styles.postText}>{text}</p>
         {hasImage && <div className={styles.postImage} />}
         <div className={styles.actions}>
-          <Link href="/reply" className={styles.replyLink}>
+          <Link href={replyHref} className={styles.replyLink}>
             💬 {replies}
           </Link>
           <LikeButton count={likes} initialLiked={liked} />
@@ -252,6 +254,7 @@ export default function Profile({
               text={post.text}
               replies={post.replies}
               likes={post.likes}
+              replyHref={`/reply?returnTo=${encodeURIComponent(`${basePath}?tab=posts`)}`}
             />
           ))}
         </ul>
@@ -266,6 +269,7 @@ export default function Profile({
               text={reply.text}
               replies={reply.replies}
               likes={reply.likes}
+              replyHref={`/reply?returnTo=${encodeURIComponent(`${basePath}?tab=replies`)}`}
             />
           ))}
         </ul>
@@ -282,6 +286,7 @@ export default function Profile({
               likes={post.likes}
               liked
               avatarHref={`/user/${post.userId}?returnTo=likes`}
+              replyHref={`/reply?returnTo=${encodeURIComponent(`${basePath}?tab=likes`)}`}
             />
           ))}
         </ul>

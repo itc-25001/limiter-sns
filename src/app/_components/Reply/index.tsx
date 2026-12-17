@@ -66,16 +66,12 @@ function ReplyContent() {
   };
 
   const handleBack = () => {
-    const from = searchParams.get("from");
-    const fallbackPath =
-      from === "replies" || from === "likes" ? `/profile?tab=${from}` : "/home";
+    const returnTo = searchParams.get("returnTo");
+    const validProfilePath =
+      /^\/profile\?tab=(posts|replies|likes)$/.test(returnTo ?? "") ||
+      /^\/user\/[^/?]+\?tab=(posts|replies|likes)$/.test(returnTo ?? "");
 
-    // 履歴があれば直前の画面に戻り、直接開いた場合などは遷移元に応じた画面へ
-    if (window.history.length > 1) {
-      router.back();
-    } else {
-      router.push(fallbackPath);
-    }
+    router.push(validProfilePath ? returnTo! : "/home");
   };
 
   const canSend = limit.postRemaining > 0 && text.trim() !== "";
